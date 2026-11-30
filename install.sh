@@ -7,7 +7,7 @@ REPO='mfranjbar/Flint-2-DNS-Benchmark-2'
 BRANCH='main'
 BASE="${DNSTEST_BASE_URL:-https://raw.githubusercontent.com/$REPO/$BRANCH}"
 DIR="${DNSTEST_INSTALL_DIR:-/root/dnstest2}"
-CMD="${DNSTEST_INSTALL_CMD:-/usr/bin/dnstest2}"
+CMD="${DNSTEST_INSTALL_CMD:-/usr/bin/dnstest}"
 DASH="${DNSTEST_DASHBOARD_PATH:-/etc/profile.d/41-dnstest2-dashboard.sh}"
 BACKUP_ROOT="${DNSTEST_BACKUP_ROOT:-/root/backup/dns-benchmark-2}"
 WORK="$(mktemp -d /tmp/dnstest2-install.XXXXXX)" || exit 1
@@ -110,7 +110,7 @@ DOH_COUNT="$(sed -n "/^DEFAULT_DOH_SERVERS='/,/^'$/p" "$WORK/doh-bench.sh" | gre
 [ ! -e "$CMD" ] || [ -L "$CMD" ] || die "Refusing to overwrite a regular file at $CMD"
 if [ -L "$CMD" ]; then
   CMD_TARGET="$(readlink "$CMD")"
-  [ "$CMD_TARGET" = "$DIR/dns-bench.sh" ] || die "Refusing to replace unrelated command symlink: $CMD -> $CMD_TARGET"
+  [ "$CMD_TARGET" = "$DIR/dns-bench.sh" ] || [ "$CMD_TARGET" = "$V1_SCRIPT" ] || die "Refusing to replace unrelated command symlink: $CMD -> $CMD_TARGET"
 fi
 [ ! -L "$DIR/dns-bench.sh" ] || die 'Main script path is a symlink; refusing to replace it.'
 [ ! -L "$DIR/doh-bench.sh" ] || die 'DoH script path is a symlink; refusing to replace it.'
@@ -174,10 +174,15 @@ elif [ "$V1_DIR_SAFE" -eq 1 ] && { [ -e "$V1_CMD" ] || [ -L "$V1_CMD" ]; }; then
   say "WARNING: Unrecognized v1 command path preserved: $V1_CMD"
 fi
 
+if [ -L "$CMD" ]; then
+  CMD_TARGET="$(readlink "$CMD")"
+  [ "$CMD_TARGET" = "$DIR/dns-bench.sh" ] || [ "$V1_OWN_CMD" -eq 1 ] || die "Refusing to replace unrecognized command symlink: $CMD -> $CMD_TARGET"
+fi
+
 [ ! -e "$DIR/dns-bench.sh" ] || { cp -p "$DIR/dns-bench.sh" "$BACKUP/dns-bench.sh" && HAD_DNS=1; } || die 'Main script backup failed.'
 [ ! -e "$DIR/doh-bench.sh" ] || { cp -p "$DIR/doh-bench.sh" "$BACKUP/doh-bench.sh" && HAD_DOH=1; } || die 'DoH script backup failed.'
 [ ! -e "$DASH" ] || { cp -p "$DASH" "$BACKUP/41-dnstest2-dashboard.sh" && HAD_DASH=1; } || die 'Dashboard backup failed.'
-[ ! -L "$CMD" ] || { cp -P "$CMD" "$BACKUP/dnstest2-command-link" && HAD_CMD=1; } || die 'Command link backup failed.'
+[ ! -L "$CMD" ] || [ "$V1_OWN_CMD" -eq 1 ] || { cp -P "$CMD" "$BACKUP/dnstest2-command-link" && HAD_CMD=1; } || die 'Command link backup failed.'
 
 # Back up recognized v1 artifacts before removing them. Reports, backups, packages,
 # and the v1 data directory are deliberately retained.
@@ -220,7 +225,7 @@ SHELL_BIN="${DNSTEST_INSTALL_SHELL:-ash}"
 DNSTEST_DIR="$DIR" DNSTEST_KDIG="${DNSTEST_KDIG:-/usr/bin/kdig}" "$SHELL_BIN" "$CMD" --check || die 'Installed pre-check failed; previous files have been restored.'
 TRANSACTION=0
 
-say 'Installation complete. Run: dnstest2'
+say 'Installation complete. Run: dnstest'
 say 'Recognized v1 benchmark files and command were migrated automatically; reports, backups, packages and data directory were preserved.'
 say 'No DNS, firewall, routing or service settings were changed.'
 say "Backup directory: $BACKUP"
