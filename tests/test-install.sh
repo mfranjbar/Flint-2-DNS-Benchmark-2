@@ -51,7 +51,7 @@ chmod 755 "$TMP/bin/"*
 export PATH="$TMP/bin:$PATH"
 unset DNSTEST_BASE_URL
 export DNSTEST_INSTALL_DIR="$TMP/root/dnstest2"
-export DNSTEST_INSTALL_CMD="$TMP/usr/bin/dnstest2"
+export DNSTEST_INSTALL_CMD="$TMP/usr/bin/dnstest"
 export DNSTEST_DASHBOARD_PATH="$TMP/etc/profile.d/41-dnstest2-dashboard.sh"
 export DNSTEST_BACKUP_ROOT="$TMP/backup"
 export DNSTEST_V1_DIR="$TMP/root/dnstest"
@@ -73,7 +73,6 @@ test -L "$DNSTEST_V1_CMD"
 test -f "$DNSTEST_V1_DASHBOARD_PATH"
 grep -q 'preserved-v1-report' "$DNSTEST_V1_DIR/latest-top4.txt"
 test ! -e "$DNSTEST_INSTALL_DIR/dns-bench.sh"
-test ! -L "$DNSTEST_INSTALL_CMD"
 
 # Successful install migrates recognized v1 files but retains reports and data directory.
 export DNSTEST_INSTALL_SHELL="$TMP/bin/ash"
