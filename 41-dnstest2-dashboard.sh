@@ -6,6 +6,6 @@ printf '\n  DNS BENCHMARK / FLINT 2 v2\n'
 if [ -r "$REPORT" ]; then
   cat "$REPORT"
 else
-  printf '  No v2 benchmark report yet. Run dnstest2.\n'
+  printf '  No v2 benchmark report yet. Run dnstest.\n'
 fi
 printf '\n'
