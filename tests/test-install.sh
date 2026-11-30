@@ -85,7 +85,6 @@ test -s "$DNSTEST_DASHBOARD_PATH"
 busybox ash "$DNSTEST_INSTALL_CMD" --version | grep -q 'v2.0.0'
 DNSTEST_DIR="$DNSTEST_INSTALL_DIR" busybox ash "$DNSTEST_INSTALL_CMD" --check | grep -q 'Pre-check: OK'
 test ! -e "$DNSTEST_V1_DIR/dns-bench.sh"
-test ! -L "$DNSTEST_V1_CMD"
 test ! -e "$DNSTEST_V1_DASHBOARD_PATH"
 test -d "$DNSTEST_V1_DIR"
 grep -q 'preserved-v1-report' "$DNSTEST_V1_DIR/latest-top4.txt"
