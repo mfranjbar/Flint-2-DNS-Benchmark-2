@@ -84,12 +84,12 @@ IRAW="$TMP.iran"
 DRAW="$TMP.doh"
 REPORT_TMP="$TMP.report"
 say() { printf '%s\n' "$*"; }
-fail() { printf '\\n' ; say "ERROR: $*" >&2; exit 1; }
+fail() { printf '\n' ; say "ERROR: $*" >&2; exit 1; }
 
 # Progress is counted per resolver/protocol pair, not per DNS query.
 # The complete DoH phase is counted as one final step.
 count_servers() {
-  printf '%s\\n' "$1" | awk -F'|' '$1 ~ /[^[:space:]]/ { n++ } END { print n+0 }'
+  printf '%s\n' "$1" | awk -F'|' '$1 ~ /[^[:space:]]/ { n++ } END { print n+0 }'
 }
 PUBLIC_COUNT="$(count_servers "$PUBLIC_SERVERS")"
 IRAN_COUNT="$(count_servers "$IRAN_SERVERS")"
@@ -107,7 +107,7 @@ draw_progress() {
 }
 progress_update() {
   DONE_STEPS=$((DONE_STEPS + 1))
-  printf '\\r'
+  printf '\r'
   draw_progress
 }
 cleanup() {
@@ -251,7 +251,7 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 mkdir "$TMP" || fail 'Cannot create temporary directory.'
 : > "$RAW"; : > "$IRAW"; : > "$DRAW"
-printf 'DNS benchmark progress:\\n'
+printf 'DNS benchmark progress:\n'
 DONE_STEPS=0
 draw_progress
 run_classic_group "$PUBLIC_SERVERS" 'UDP TCP' "$RAW"
@@ -265,7 +265,7 @@ done < "$TMP.dotservers"
 DNSTEST_DIR="$DIR" DNSTEST_RAW_OUT="$DRAW" sh "$DIR/doh-bench.sh" >/dev/null || fail 'DoH benchmark failed; previous final report preserved.'
 [ -s "$DRAW" ] || fail 'No DoH raw results were exported.'
 progress_update
-printf '\\n'
+printf '\n'
 # Require two genuinely successful entries in every requested category.
 TCP_COUNT="$(top_two TCP "$RAW" | wc -l | tr -d ' ')"
 UDP_COUNT="$(top_two UDP "$RAW" | wc -l | tr -d ' ')"
