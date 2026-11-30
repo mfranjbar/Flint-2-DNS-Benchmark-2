@@ -96,15 +96,19 @@ IRAN_COUNT="$(count_servers "$IRAN_SERVERS")"
 DOT_COUNT="$(count_servers "$DOT_SERVERS")"
 TOTAL_STEPS=$((PUBLIC_COUNT * 2 + IRAN_COUNT * 2 + DOT_COUNT + 1))
 DONE_STEPS=0
-progress_update() {
-  DONE_STEPS=$((DONE_STEPS + 1))
+draw_progress() {
   PERCENT=$((DONE_STEPS * 100 / TOTAL_STEPS))
   [ "$PERCENT" -le 100 ] || PERCENT=100
   FILLED=$((PERCENT * 40 / 100))
   EMPTY=$((40 - FILLED))
   BAR="$(awk -v n="$FILLED" 'BEGIN { for (i=0;i<n;i++) printf "=" }')"
   REST="$(awk -v n="$EMPTY" 'BEGIN { for (i=0;i<n;i++) printf "-" }')"
-  printf '\\r[%-40s] %3d%%' "$BAR$REST" "$PERCENT"
+  printf '[%s%s] %3d%%' "$BAR" "$REST" "$PERCENT"
+}
+progress_update() {
+  DONE_STEPS=$((DONE_STEPS + 1))
+  printf '\\r'
+  draw_progress
 }
 cleanup() {
   rm -f "$RAW" "$IRAW" "$DRAW" "$REPORT_TMP" "$TMP".*
@@ -247,11 +251,9 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 mkdir "$TMP" || fail 'Cannot create temporary directory.'
 : > "$RAW"; : > "$IRAW"; : > "$DRAW"
-printf 'DNS benchmark in progress: '
-progress_update
-# Replace the initial 0% update without advancing the counter.
+printf 'DNS benchmark progress:\\n'
 DONE_STEPS=0
-printf '\\r'
+draw_progress
 run_classic_group "$PUBLIC_SERVERS" 'UDP TCP' "$RAW"
 run_classic_group "$IRAN_SERVERS" 'UDP TCP' "$IRAW"
 printf '%s\n' "$DOT_SERVERS" > "$TMP.dotservers"
