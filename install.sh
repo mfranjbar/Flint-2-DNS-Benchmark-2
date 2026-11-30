@@ -27,7 +27,6 @@ V1_OWN_SCRIPT=0
 V1_OWN_DASH=0
 V1_OWN_CMD=0
 V1_DIR_SAFE=1
-APK_INDEX_READY=0
 say(){ printf '%s\n' "$*"; }
 die(){ say "ERROR: $*" >&2; if [ "$TRANSACTION" -eq 1 ]; then rollback; fi; exit 1; }
 
@@ -43,19 +42,26 @@ fetch(){
   if command -v curl >/dev/null 2>&1 && curl -fsSL "$1" -o "$2" && [ -s "$2" ]; then return 0; fi
   return 1
 }
-ensure_apk_indexes(){
-  [ "$APK_INDEX_READY" -eq 1 ] && return 0
+apk_install_with_retry(){
+  P="$1"
+  # First use the indexes already present. A failed refresh of an unrelated feed
+  # must not block installation when the required package is already resolvable.
+  if apk add "$P"; then return 0; fi
+
+  say "Package install failed with current APK indexes; refreshing indexes and retrying once."
   say 'Refreshing APK package indexes (no packages will be upgraded).'
-  apk update || die 'APK index refresh failed; no v1 files have been changed.'
-  APK_INDEX_READY=1
+  if ! apk update; then
+    say 'WARNING: one or more APK feeds are unavailable; checking whether the package can still be installed.'
+  fi
+
+  apk add "$P"
 }
 install_pkg(){
   P="$1"; C="$2"
   command -v "$C" >/dev/null 2>&1 && return 0
   say "Installing missing dependency: $P"
   if command -v apk >/dev/null 2>&1; then
-    ensure_apk_indexes
-    apk add "$P" || die "Could not install $P; no existing benchmark files have been migrated."
+    apk_install_with_retry "$P" || die "Could not install $P; no existing benchmark files have been migrated."
   elif command -v opkg >/dev/null 2>&1; then opkg install "$P" || die "Could not install $P."
   else die 'Neither apk nor opkg is available.'; fi
   command -v "$C" >/dev/null 2>&1 || die "$P installed but $C is unavailable."
@@ -127,7 +133,7 @@ install_pkg coreutils-base64 base64
 install_pkg coreutils-od od
 if [ ! -s /etc/ssl/cert.pem ] && [ ! -s /etc/ssl/certs/ca-certificates.crt ]; then
   say 'Installing CA certificate bundle: ca-bundle'
-  if command -v apk >/dev/null 2>&1; then ensure_apk_indexes; apk add ca-bundle || die 'Could not install ca-bundle.'
+  if command -v apk >/dev/null 2>&1; then apk_install_with_retry ca-bundle || die 'Could not install ca-bundle.'
   elif command -v opkg >/dev/null 2>&1; then opkg install ca-bundle || die 'Could not install ca-bundle.'
   else die 'Neither apk nor opkg is available for ca-bundle.'; fi
 fi
