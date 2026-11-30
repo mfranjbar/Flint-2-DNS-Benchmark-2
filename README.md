@@ -84,7 +84,7 @@ The installer downloads the current v2 scripts and dashboard, validates shell sy
 
 The installer reuses utilities already present on the router and attempts to install only missing requirements. Package selection is delegated to the router's configured feeds and architecture; package feeds are not hard-coded for a particular router.
 
-- **APK-based systems:** the installer runs `apk update` only when it needs to install a missing dependency. It does not run `apk upgrade` and does not upgrade installed packages.
+- **APK-based systems:** the installer first tries to install a missing dependency using the indexes already available on the router. Only if that attempt fails does it run `apk update` and retry the package installation once. A partially unavailable feed does not automatically abort installation: the installer proceeds to verify whether the required package can still be installed from the feeds that refreshed successfully. If the package itself remains unavailable, installation stops safely. It never runs `apk upgrade` or upgrades installed packages.
 - **OPKG-based systems:** the installer uses the configured OPKG feeds to install missing dependencies; it does not automatically refresh package lists.
 - **CA certificates:** a CA bundle is installed only if neither supported system CA bundle path is available.
 
