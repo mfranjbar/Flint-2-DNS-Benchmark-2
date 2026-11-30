@@ -171,7 +171,9 @@ if [ "$V1_DIR_SAFE" -eq 1 ] && [ "$V1_OWN_SCRIPT" -eq 1 ] && [ -L "$V1_CMD" ] &&
    [ "$(readlink "$V1_CMD")" = "$V1_SCRIPT" ]; then
   V1_OWN_CMD=1
 elif [ "$V1_DIR_SAFE" -eq 1 ] && { [ -e "$V1_CMD" ] || [ -L "$V1_CMD" ]; }; then
-  say "WARNING: Unrecognized v1 command path preserved: $V1_CMD"
+  if [ "$V1_CMD" != "$CMD" ] || [ ! -L "$V1_CMD" ] || [ "$(readlink "$V1_CMD")" != "$DIR/dns-bench.sh" ]; then
+    say "WARNING: Unrecognized v1 command path preserved: $V1_CMD"
+  fi
 fi
 
 if [ -L "$CMD" ]; then
