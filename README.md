@@ -22,7 +22,7 @@ Flint 2 DNS Benchmark compares DNS resolver response times across **UDP, TCP, DN
 The benchmark is designed for router environments. Tests run sequentially, use BusyBox-compatible shell scripts, verify encrypted-transport certificates, and generate a fixed **10-row combined ranking**.
 
 > [!IMPORTANT]
-> **Version 2 is independent from version 1.** It uses separate installation paths, command names, reports, and an SSH login dashboard. The v1 repository is neither modified nor required. If a recognized v1 installation is found, the v2 installer can migrate its program files automatically while retaining v1 reports and data.
+> **Version 2 is independent from version 1.** It uses separate installation paths, reports, and an SSH login dashboard. The v1 repository is neither modified nor required. If a recognized v1 installation is found, the v2 installer can migrate its program files automatically while retaining v1 reports and data.
 
 ## Features
 
@@ -98,17 +98,17 @@ Depending on what is already installed, the installer may need packages providin
 Run the complete benchmark:
 
 ```sh
-dnstest2
+dnstest
 ```
 
 ### Command options
 
 | Command | Action |
 |---|---|
-| `dnstest2` | Run the complete UDP, TCP, Iranian DNS, DoT, and DoH benchmark |
-| `dnstest2 --check` | Check dependencies and local installation paths; sends no DNS queries |
-| `dnstest2 --version` | Display the installed version |
-| `dnstest2 --help` | Display command usage |
+| `dnstest` | Run the complete UDP, TCP, Iranian DNS, DoT, and DoH benchmark |
+| `dnstest --check` | Check dependencies and local installation paths; sends no DNS queries |
+| `dnstest --version` | Display the installed version |
+| `dnstest --help` | Display command usage |
 
 The pre-check is useful after installation or when troubleshooting missing dependencies:
 
@@ -202,7 +202,7 @@ The DoH module also checks that the installed `curl` supports HTTPS/TLS, `--nopr
 
 ## v1 to v2 migration
 
-The v2 installer can automatically migrate a recognized installation of the original v1 benchmark. It recognizes the known Flint 2 v1 layout and the markerless AX3600 layout when the expected v1 script/report path and matching command symlink identify the installation.
+The v2 installer can automatically migrate a recognized installation of the original v1 benchmark. The public command remains `dnstest`; after migration it runs v2 instead of v1. It recognizes the known Flint 2 v1 layout and the markerless AX3600 layout when the expected v1 script/report path and matching command symlink identify the installation.
 
 **Do not manually remove v1 before running the v2 installer** if you want to use the automatic migration.
 
@@ -227,7 +227,7 @@ Before replacing recognized v1 program files, the installer:
 7. Runs the v2 local pre-check.
 8. Restores the backed-up files if a migration or installation step fails.
 
-The migration retains v1 reports and data, including the `/root/dnstest/` directory and its existing report files. Installed dependency packages are also retained. If a file or symlink cannot be positively identified as belonging to v1, it is preserved and a warning is reported rather than being removed.
+The migration retains v1 reports and data, including the `/root/dnstest/` directory and its existing report files. The previous v2 command name `dnstest2` is retained as a compatibility link on already-upgraded installations; new installations use `dnstest`. Installed dependency packages are also retained. If a file or symlink cannot be positively identified as belonging to v1, it is preserved and a warning is reported rather than being removed.
 
 ### v2 installation paths
 
@@ -235,7 +235,7 @@ The migration retains v1 reports and data, including the `/root/dnstest/` direct
 |---|---|
 | Main benchmark | `/root/dnstest2/dns-bench.sh` |
 | DoH module | `/root/dnstest2/doh-bench.sh` |
-| Command | `/usr/bin/dnstest2` |
+| Command | `/usr/bin/dnstest` |
 | SSH dashboard | `/etc/profile.d/41-dnstest2-dashboard.sh` |
 | Backup root | `/root/backup/dns-benchmark-2/` |
 
@@ -265,7 +265,8 @@ Only recognized v2 program files are removed:
 
 - The v2 benchmark script.
 - The v2 DoH script.
-- The v2 command symlink, only if it points to the expected v2 script.
+- The v2 command symlink (`/usr/bin/dnstest`), only if it points to the expected v2 script.
+- A legacy `/usr/bin/dnstest2` compatibility symlink, only if it points to the expected v2 script.
 - The v2 SSH dashboard, only if its v2 identity marker is present.
 
 ### What is preserved
@@ -311,7 +312,7 @@ Run the installer again after checking that the router has working internet acce
 Run:
 
 ```sh
-dnstest2 --check
+dnstest --check
 ```
 
 Check the reported missing utility, CA bundle, or DoH prerequisite. The pre-check does not send DNS queries.
