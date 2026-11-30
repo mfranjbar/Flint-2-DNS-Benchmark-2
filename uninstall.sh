@@ -4,7 +4,8 @@ set -u
 [ "$(id -u)" = 0 ] || { echo 'Run as root.'; exit 1; }
 
 DIR="${DNSTEST_INSTALL_DIR:-/root/dnstest2}"
-CMD="${DNSTEST_INSTALL_CMD:-/usr/bin/dnstest2}"
+CMD="${DNSTEST_INSTALL_CMD:-/usr/bin/dnstest}"
+LEGACY_CMD="${DNSTEST_LEGACY_INSTALL_CMD:-/usr/bin/dnstest2}"
 DASH="${DNSTEST_DASHBOARD_PATH:-/etc/profile.d/41-dnstest2-dashboard.sh}"
 
 echo 'This removes only recognized DNS Benchmark v2 scripts, command link and dashboard.'
@@ -48,6 +49,20 @@ if [ -L "$CMD" ]; then
   fi
 elif [ -e "$CMD" ]; then
   echo "Preserved non-symlink command path: $CMD"
+  SKIPPED=$((SKIPPED+1))
+fi
+
+if [ -L "$LEGACY_CMD" ]; then
+  LEGACY_TARGET="$(readlink "$LEGACY_CMD")"
+  if [ "$LEGACY_TARGET" = "$DIR/dns-bench.sh" ]; then
+    rm -f "$LEGACY_CMD" || { echo 'Could not remove legacy v2 command link.'; exit 1; }
+    REMOVED=$((REMOVED+1))
+  else
+    echo "Preserved unrelated legacy command symlink: $LEGACY_CMD -> $LEGACY_TARGET"
+    SKIPPED=$((SKIPPED+1))
+  fi
+elif [ -e "$LEGACY_CMD" ]; then
+  echo "Preserved non-symlink legacy command path: $LEGACY_CMD"
   SKIPPED=$((SKIPPED+1))
 fi
 
