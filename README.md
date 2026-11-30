@@ -113,7 +113,7 @@ dnstest
 The pre-check is useful after installation or when troubleshooting missing dependencies:
 
 ```sh
-dnstest2 --check
+dnstest --check
 ```
 
 ## Reports
