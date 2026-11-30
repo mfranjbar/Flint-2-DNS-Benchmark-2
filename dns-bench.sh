@@ -78,13 +78,34 @@ PUBLIC_SERVERS="${DNSTEST_PUBLIC_SERVERS:-$PUBLIC_SERVERS}"
 IRAN_SERVERS="${DNSTEST_IRAN_SERVERS:-$IRAN_SERVERS}"
 DOT_SERVERS="${DNSTEST_DOT_SERVERS:-$DOT_SERVERS}"
 
-TMP="/tmp/flint-dnstest2-$$"
+TMP="/tmp/flint-dnstest2-$"
 RAW="$TMP.classic"
 IRAW="$TMP.iran"
 DRAW="$TMP.doh"
 REPORT_TMP="$TMP.report"
 say() { printf '%s\n' "$*"; }
-fail() { say "ERROR: $*" >&2; exit 1; }
+fail() { printf '\\n' ; say "ERROR: $*" >&2; exit 1; }
+
+# Progress is counted per resolver/protocol pair, not per DNS query.
+# The complete DoH phase is counted as one final step.
+count_servers() {
+  printf '%s\\n' "$1" | awk -F'|' '$1 ~ /[^[:space:]]/ { n++ } END { print n+0 }'
+}
+PUBLIC_COUNT="$(count_servers "$PUBLIC_SERVERS")"
+IRAN_COUNT="$(count_servers "$IRAN_SERVERS")"
+DOT_COUNT="$(count_servers "$DOT_SERVERS")"
+TOTAL_STEPS=$((PUBLIC_COUNT * 2 + IRAN_COUNT * 2 + DOT_COUNT + 1))
+DONE_STEPS=0
+progress_update() {
+  DONE_STEPS=$((DONE_STEPS + 1))
+  PERCENT=$((DONE_STEPS * 100 / TOTAL_STEPS))
+  [ "$PERCENT" -le 100 ] || PERCENT=100
+  FILLED=$((PERCENT * 40 / 100))
+  EMPTY=$((40 - FILLED))
+  BAR="$(awk -v n="$FILLED" 'BEGIN { for (i=0;i<n;i++) printf "=" }')"
+  REST="$(awk -v n="$EMPTY" 'BEGIN { for (i=0;i<n;i++) printf "-" }')"
+  printf '\\r[%-40s] %3d%%' "$BAR$REST" "$PERCENT"
+}
 cleanup() {
   rm -f "$RAW" "$IRAW" "$DRAW" "$REPORT_TMP" "$TMP".*
   rmdir "$TMP" 2>/dev/null
@@ -159,8 +180,8 @@ run_classic_group() {
   while IFS='|' read -r NAME IP; do
     [ -n "$NAME" ] || continue
     for TYPE in $TYPES; do
-      say "Testing $NAME / $TYPE"
       score_server "$NAME" "$IP" "$TYPE" '' "$OUTFILE"
+      progress_update
     done
   done < "$TMP.servers"
 }
@@ -226,20 +247,23 @@ trap 'exit 143' TERM
 trap 'exit 129' HUP
 mkdir "$TMP" || fail 'Cannot create temporary directory.'
 : > "$RAW"; : > "$IRAW"; : > "$DRAW"
-say 'Starting UDP/TCP public DNS tests (1 warm-up + 2 measured rounds)...'
+printf 'DNS benchmark in progress: '
+progress_update
+# Replace the initial 0% update without advancing the counter.
+DONE_STEPS=0
+printf '\\r'
 run_classic_group "$PUBLIC_SERVERS" 'UDP TCP' "$RAW"
-say 'Starting Iranian DNS tests (UDP and TCP)...'
 run_classic_group "$IRAN_SERVERS" 'UDP TCP' "$IRAW"
-say 'Starting DNS-over-TLS tests (1 warm-up + 2 measured rounds)...'
 printf '%s\n' "$DOT_SERVERS" > "$TMP.dotservers"
 while IFS='|' read -r NAME IP HOST; do
   [ -n "$NAME" ] || continue
-  say "Testing $NAME / DoT"
   score_server "$NAME" "$IP" DOT "$HOST" "$RAW"
+  progress_update
 done < "$TMP.dotservers"
-say 'Starting DNS-over-HTTPS tests (all configured providers)...'
 DNSTEST_DIR="$DIR" DNSTEST_RAW_OUT="$DRAW" sh "$DIR/doh-bench.sh" >/dev/null || fail 'DoH benchmark failed; previous final report preserved.'
 [ -s "$DRAW" ] || fail 'No DoH raw results were exported.'
+progress_update
+printf '\\n'
 # Require two genuinely successful entries in every requested category.
 TCP_COUNT="$(top_two TCP "$RAW" | wc -l | tr -d ' ')"
 UDP_COUNT="$(top_two UDP "$RAW" | wc -l | tr -d ' ')"
