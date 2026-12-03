@@ -73,7 +73,7 @@ export DNSTEST_PUBLIC_SERVERS='Public-A|192.0.2.10
 Public-B|192.0.2.11'
 export DNSTEST_IRAN_SERVERS='Iran-A|192.0.2.20
 Iran-B|192.0.2.21'
-export DNSTEST_DOT_SERVERS='Dot-A|192.0.2.30|dot-a.example
+export DNSTEST_DOT_SERVERS='Dot A|192.0.2.30|dot-a.example
 Dot-B|192.0.2.31|dot-b.example'
 export DNSTEST_DOH_SERVERS='Doh-A|192.0.2.40|doh-a.example|/dns-query|GET
 Doh-B|192.0.2.41|doh-b.example|/dns-query|GET
@@ -94,20 +94,20 @@ awk '
 /^[[:space:]]*[0-9]+[[:space:]]/ {
   n++
   if ($1 != n) exit 1
-  if (n==1 && $5!="TCP") exit 1
-  if (n==2 && $5!="TCP") exit 1
-  if (n==3 && $5!="UDP") exit 1
-  if (n==4 && $5!="UDP") exit 1
-  if (n==5 && $5!="TCP") exit 1
-  if (n==6 && $5!="TCP") exit 1
-  if (n==7 && $5!="UDP") exit 1
-  if (n==8 && $5!="UDP") exit 1
-  if (n==9 && $5!="DoH") exit 1
-  if (n==10 && $5!="DoH") exit 1
-  if (n==11 && $5!="DOT") exit 1
-  if (n==12 && $5!="DOT") exit 1
-  if (n==13 && $5!="DoH") exit 1
-  if (n==14 && $5!="DoH") exit 1
+  if (n==1 && $(NF-1)!="TCP") exit 1
+  if (n==2 && $(NF-1)!="TCP") exit 1
+  if (n==3 && $(NF-1)!="UDP") exit 1
+  if (n==4 && $(NF-1)!="UDP") exit 1
+  if (n==5 && $(NF-1)!="TCP") exit 1
+  if (n==6 && $(NF-1)!="TCP") exit 1
+  if (n==7 && $(NF-1)!="UDP") exit 1
+  if (n==8 && $(NF-1)!="UDP") exit 1
+  if (n==9 && $(NF-1)!="DoH") exit 1
+  if (n==10 && $(NF-1)!="DoH") exit 1
+  if (n==11 && $(NF-1)!="DOT") exit 1
+  if (n==12 && $(NF-1)!="DOT") exit 1
+  if (n==13 && $(NF-1)!="DoH") exit 1
+  if (n==14 && $(NF-1)!="DoH") exit 1
   if (n==1 || n==3 || n==5 || n==7 || n==9 || n==11 || n==13) first_avg=$3+0
   if (n==2 || n==4 || n==6 || n==8 || n==10 || n==12 || n==14) { if (($3+0) < first_avg) exit 1 }
 }
