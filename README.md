@@ -17,7 +17,7 @@
 
 ## Overview
 
-Flint 2 DNS Benchmark compares DNS resolver response times across **UDP, TCP, DNS-over-TLS (DoT), and DNS-over-HTTPS (DoH)**. It also evaluates a dedicated list of Iranian DNS endpoints over UDP and TCP.
+Flint 2 DNS Benchmark compares DNS resolver response times across **UDP, TCP, DNS-over-TLS (DoT), and DNS-over-HTTPS (DoH)**. It also evaluates a dedicated list of Iranian DNS endpoints over UDP and TCP, plus Iranian DNS-over-HTTPS endpoints in a separate ranking.
 
 The benchmark is designed for router environments. Tests run sequentially, use BusyBox-compatible shell scripts, verify encrypted-transport certificates, and generate a compact combined ranking containing **0–14 rows**, depending on successful tests.
 
