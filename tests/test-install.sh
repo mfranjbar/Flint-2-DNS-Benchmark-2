@@ -49,7 +49,11 @@ MOCK
 chmod 755 "$TMP/bin/"*
 
 export PATH="$TMP/bin:$PATH"
-unset DNSTEST_BASE_URL
+if [ -z "${DNSTEST_BASE_URL:-}" ]; then
+  TEST_BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-main}}"
+  DNSTEST_BASE_URL="https://raw.githubusercontent.com/mfranjbar/Flint-2-DNS-Benchmark-2/$TEST_BRANCH"
+fi
+export DNSTEST_BASE_URL
 export DNSTEST_INSTALL_DIR="$TMP/root/dnstest2"
 export DNSTEST_INSTALL_CMD="$TMP/usr/bin/dnstest"
 export DNSTEST_DASHBOARD_PATH="$TMP/etc/profile.d/41-dnstest2-dashboard.sh"

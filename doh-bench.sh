@@ -18,7 +18,7 @@ VERSION='2.0.0'
 DEFAULT_DOMAINS='google.com youtube.com facebook.com instagram.com chatgpt.com x.com whatsapp.com reddit.com wikipedia.org amazon.com tiktok.com pinterest.com'
 DOMAINS="${DNSTEST_DOMAINS:-$DEFAULT_DOMAINS}"
 
-# Name|IPv4|TLS hostname|DoH path|HTTP method
+# Name|IPv4|TLS hostname|DoH path|HTTP method|Region (PUBLIC or IRAN)
 # RFC 8484 wire-format DoH over HTTPS GET/POST; methods follow the reference configuration.
 DEFAULT_DOH_SERVERS='
 AdGuard|94.140.14.14|dns.adguard-dns.com|/dns-query|GET
@@ -47,6 +47,11 @@ UncensoredDNS|91.239.100.100|anycast.uncensoreddns.org|/dns-query|GET
 RethinkDNS|104.21.83.62|sky.rethinkdns.com|/dns-query|GET
 FlashStart (registration required)|185.236.104.104|doh.flashstart.com|/f17c9ee5|POST
 Comcast Xfinity|75.75.75.75|doh.xfinity.com|/dns-query|GET
+Quad9 Unfiltered|9.9.9.10|dns10.quad9.net|/dns-query|GET|PUBLIC
+AdGuard Unfiltered|94.140.14.140|unfiltered.adguard-dns.com|/dns-query|GET|PUBLIC
+Shecan Iran|178.22.122.100|free.shecan.ir|/dns-query|GET|IRAN
+403 Iran|10.202.10.202|dns.403.online|/dns-query|GET|IRAN
+403 Iran Secondary|10.202.10.102|dns.403.online|/dns-query|GET|IRAN
 '
 DOH_SERVERS="${DNSTEST_DOH_SERVERS:-$DEFAULT_DOH_SERVERS}"
 
@@ -163,11 +168,11 @@ print_report() {
     printf '%s\n' '=========================================================================='
     printf '%s\n' '                 DNS OVER HTTPS BENCHMARK / FLINT 2'
     printf '%s\n' '=========================================================================='
-    printf '%-3s %-23s %-8s %-8s %-8s %-8s %-8s %s\n' '#' 'DNS' 'MIN' 'MEDIAN' 'AVG' 'MAX' 'OK' 'IPv4'
+    printf '%-3s %-23s %-8s %-8s %-8s %-8s %-8s %-15s %s\n' '#' 'DNS' 'MIN' 'MEDIAN' 'AVG' 'MAX' 'OK' 'IPv4' 'REGION'
     printf '%s\n' '--------------------------------------------------------------------------'
     if [ -s "$RAW" ]; then
         sort -t '|' -k1,1n "$RAW" | awk -F'|' '
-        { printf "%-3d %-23.23s %-8s %-8s %-8s %-8s %-8s %s\n", NR, $7, $3, $2, $1, $4, $5, $6 }'
+        { printf "%-3d %-23.23s %-8s %-8s %-8s %-8s %-8s %-15s %s\n", NR, $7, $3, $2, $1, $4, $5, $6, $8 }'
     else
         say 'No successful DoH results.'
     fi
@@ -240,8 +245,9 @@ say 'Please wait...'
 
 printf '%s\n' "$DOH_SERVERS" > "$TMP.servers"
 
-while IFS='|' read -r NAME IP TLS_HOST DOH_PATH METHOD; do
+while IFS='|' read -r NAME IP TLS_HOST DOH_PATH METHOD REGION; do
     [ -n "$NAME" ] || continue
+    [ -n "$REGION" ] || REGION=PUBLIC
 
     : > "$TMP.values"
     : > "$METRICS"
@@ -364,8 +370,8 @@ while IFS='|' read -r NAME IP TLS_HOST DOH_PATH METHOD; do
     IFS='|' read -r MIN MEDIAN AVG MAX <<EOF2
 $STATS
 EOF2
-    printf '%s|%s|%s|%s|%s|%s|%s\n' "$AVG" "$MEDIAN" "$MIN" "$MAX" \
-        "$OK/$TOTAL_SAMPLES" "$IP" "$NAME" >> "$RAW"
+    printf '%s|%s|%s|%s|%s|%s|%s|%s\n' "$AVG" "$MEDIAN" "$MIN" "$MAX" \
+        "$OK/$TOTAL_SAMPLES" "$IP" "$NAME" "$REGION" >> "$RAW"
     if [ -n "${DNSTEST_RAW_OUT:-}" ]; then cp "$RAW" "$DNSTEST_RAW_OUT" || fail 'Could not export DoH raw results.'; fi
 done < "$TMP.servers"
 

@@ -43,6 +43,12 @@ Verisign|64.6.64.6
 Verisign-Secondary|64.6.65.6
 DNS-SB|185.222.222.222
 DNS-SB-Secondary|45.11.45.11
+AdGuard-Unfiltered|94.140.14.140
+AdGuard-Unfiltered-Secondary|94.140.14.141
+DNS4EU-Unfiltered-Secondary|86.54.11.200
+DNSPod-Secondary|119.28.28.28
+DNSPod|119.29.29.29
+AliDNS-Secondary|223.6.6.6
 '
 
 IRAN_SERVERS='
@@ -55,6 +61,15 @@ Shecan-Secondary|185.51.200.2
 IPM-Primary|194.225.152.10
 IPM-Secondary|194.225.152.12
 TIC|2.189.1.1
+Electro-New-Primary|78.157.108.21
+Electro-New-Secondary|78.157.108.22
+Begzar-Third|185.55.224.24
+Shecan-Pro-Primary|178.22.122.101
+Shecan-Pro-Secondary|185.51.200.1
+Zeus-Primary|37.32.5.60
+Zeus-Secondary|37.32.5.61
+Server-ir-Primary|194.104.158.48
+Server-ir-Secondary|194.104.158.78
 '
 
 DOT_SERVERS='
@@ -67,10 +82,12 @@ Quad9-Secondary-DoT|149.112.112.112|dns.quad9.net
 AdGuard-DoT|94.140.14.14|dns.adguard-dns.com
 AdGuard-Secondary-DoT|94.140.15.15|dns.adguard-dns.com
 LibreDNS-DoT|116.202.176.26|dot.libredns.gr
-Mullvad-DoT|194.242.2.2|dns.mullvad.net
 DNS-SB-DoT|185.222.222.222|dot.sb
 DNS-SB-Secondary-DoT|45.11.45.11|dot.sb
 ControlD-Unfiltered-DoT|76.76.2.0|p0.freedns.controld.com
+Quad9-Unfiltered-DoT|9.9.9.10|dns10.quad9.net
+AdGuard-Unfiltered-DoT|94.140.14.140|unfiltered.adguard-dns.com
+DNS4EU-Unfiltered-DoT|86.54.11.100|unfiltered.joindns4.eu
 '
 
 # Optional test fixtures; production defaults remain the full resolver lists.
@@ -201,19 +218,15 @@ render_report() {
   printf '%-2s %-26s %-9s %-15s %-5s %s\n' '#' DNS AVG IP TYPE OK
   printf '%s\n' '--------------------------------------------------------------'
   N=0
-  for GROUP in TCP UDP DOT DOH; do
-    if [ "$GROUP" = DOH ]; then
-      SRC="$DRAW"
-    else
-      SRC="$RAW"
-    fi
-    if [ "$GROUP" = DOT ]; then
-      LINES="$(top_two DOT "$SRC")"
-    elif [ "$GROUP" = DOH ]; then
-      LINES="$(awk -F'|' '{ split($5, ok, "/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2] + 0 > 0 && ok[1] + 0 == ok[2] + 0) print $1 "|" $7 "|" $6 "|DoH|" $5 }' "$SRC" | sort -t '|' -k1,1n | head -n 2)"
-    else
-      LINES="$(top_two "$GROUP" "$SRC")"
-    fi
+  for GROUP in TCP UDP IRAN_TCP IRAN_UDP DOH DOT IRAN_DOH; do
+    case "$GROUP" in
+      TCP|UDP) SRC="$RAW"; LINES="$(top_two "$GROUP" "$SRC")" ;;
+      IRAN_TCP) SRC="$IRAW"; LINES="$(top_two TCP "$SRC")" ;;
+      IRAN_UDP) SRC="$IRAW"; LINES="$(top_two UDP "$SRC")" ;;
+      DOT) SRC="$RAW"; LINES="$(top_two DOT "$SRC")" ;;
+      DOH) SRC="$DRAW"; LINES="$(awk -F'|' '$8=="PUBLIC" { split($5,ok,"/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2]+0>0 && ok[1]+0==ok[2]+0) print $1 "|" $7 "|" $6 "|DoH|" $5 }' "$SRC" | sort -t '|' -k1,1n | head -n 2)" ;;
+      IRAN_DOH) SRC="$DRAW"; LINES="$(awk -F'|' '$8=="IRAN" { split($5,ok,"/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2]+0>0 && ok[1]+0==ok[2]+0) print $1 "|" $7 "|" $6 "|DoH|" $5 }' "$SRC" | sort -t '|' -k1,1n | head -n 2)" ;;
+    esac
     if [ -n "$LINES" ]; then
       while IFS='|' read -r AVG NAME IP TYPE OK; do
         [ -n "$NAME" ] || continue
@@ -224,16 +237,6 @@ $LINES
 EOF2
     fi
   done
-  IRLINES="$(awk -F'|' '{ split($5,ok,"/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2]+0>0 && ok[1]+0==ok[2]+0) print }' "$IRAW" | sort -t '|' -k1,1n | awk -F'|' '!seen[$3]++ { print; n++; if (n==2) exit }')"
-  if [ -n "$IRLINES" ]; then
-    while IFS='|' read -r AVG NAME IP TYPE OK; do
-      [ -n "$NAME" ] || continue
-      N=$((N+1))
-      printf '%-2s %-26.26s %-9s %-15s %-5s %s\n' "$N" "$NAME" "$AVG" "$IP" "$TYPE" "$OK"
-    done <<EOF2
-$IRLINES
-EOF2
-  fi
   if [ "$N" -eq 0 ]; then
     printf '%s\n' 'No successful DNS tests. All tested endpoints failed.'
   fi
@@ -270,7 +273,7 @@ DNSTEST_DIR="$DIR" DNSTEST_RAW_OUT="$DRAW" sh "$DIR/doh-bench.sh" >/dev/null || 
 [ -s "$DRAW" ] || fail 'No DoH raw results were exported.'
 progress_update
 printf '\n'
-# Category failures are independent. The report may contain 1–10 rows, or 0 when all tests fail.
+# Category failures are independent. The report may contain 1–14 rows, or 0 when all tests fail.
 LAST_TEST="$(date '+%Y-%m-%d %H:%M:%S')"
 REPORT_TMP="$TMP.report"
 render_report > "$REPORT_TMP" || fail 'Could not render report.'
@@ -281,7 +284,7 @@ awk '
   split($6, ok, "/")
   if (ok[1] + 0 < 1) exit 1
 }
-END { if (n > 10) exit 1 }
+END { if (n > 14) exit 1 }
 ' "$REPORT_TMP" || fail 'Report validation failed; previous report preserved.'
 mv -f "$REPORT_TMP" "$REPORT" || fail 'Could not replace final report.'
 cat "$REPORT"

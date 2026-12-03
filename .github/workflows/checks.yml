@@ -1,7 +1,7 @@
 name: v2 checks
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
     branches: [main]
 jobs:
@@ -25,4 +25,7 @@ jobs:
       - name: Run mocked full orchestrator test
         run: busybox ash tests/test-orchestrator.sh
       - name: Run isolated install and uninstall lifecycle test
-        run: sudo busybox ash tests/test-install.sh
+        env:
+          DNSTEST_TEST_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          sudo env DNSTEST_BASE_URL="https://raw.githubusercontent.com/mfranjbar/Flint-2-DNS-Benchmark-2/$DNSTEST_TEST_BRANCH" busybox ash tests/test-install.sh
