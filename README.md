@@ -33,7 +33,7 @@ The benchmark is designed for router environments. Tests run sequentially, use B
 | Iranian DNS / UDP | 18 | DNS response time |
 | Iranian DNS / TCP | 18 | DNS response time |
 | DNS-over-TLS | 15 | TLS-verified DNS response time |
-| DNS-over-HTTPS | 30 (28 public, 2 Iranian) | HTTPS/TLS-verified DNS response time |
+| DNS-over-HTTPS | 31 (28 public, 3 Iranian) | HTTPS/TLS-verified DNS response time |
 
 Additional capabilities:
 
@@ -122,7 +122,7 @@ The benchmark writes its results to the following locations:
 
 | Path | Contents |
 |---|---|
-| `/root/dnstest2/latest-top10.txt` | Combined 10-row ranked report |
+| `/root/dnstest2/latest-top10.txt` | Combined ranked report (up to 14 rows) |
 | `/root/dnstest2/latest-doh.txt` | Detailed DoH report, including minimum, median, average, maximum, success count, and resolver IPv4 |
 
 The SSH login dashboard is installed at:
