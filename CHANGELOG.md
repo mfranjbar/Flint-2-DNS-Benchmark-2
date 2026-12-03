@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here. The benchmark version remains ind
 
 ## Unreleased
 
+- Removed the two ISP-specific 403 DoH endpoints (`10.202.10.202` and `10.202.10.102`) from the default benchmark because they are unreachable on many networks and can waste up to the per-provider timeout. The default DoH set now contains 29 endpoints (28 public and Shecan Iran); installer validation, CI tests, and documentation are synchronized.
+
 - Made UDP, TCP, DoT, DoH, and Iranian DNS result handling independent: any category may fail without aborting the remaining tests or combined report.
 - Combined report now includes up to two successful resolvers per category, sorted by average latency; one success is sufficient, and an all-failed run writes a valid zero-row report.
 - DoH module now exports failed-provider rows and completes normally when every DoH endpoint is unavailable, allowing other protocol results to be reported.
