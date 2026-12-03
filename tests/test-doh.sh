@@ -111,6 +111,6 @@ if ! busybox ash "$ROOT/doh-bench.sh"; then
     exit 1
 fi
 test -s "$REPORT"
-test "$(grep -c '0/24' "$REPORT")" -eq 30
+test "$(grep -c '0/24' "$REPORT")" -eq 31
 ! cmp -s "$REPORT" "$TMP/previous-report.txt"
 echo 'DoH mock integration and report-preservation tests: PASS'
