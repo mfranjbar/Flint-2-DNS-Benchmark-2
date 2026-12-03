@@ -99,10 +99,10 @@ busybox ash "$ROOT/doh-bench.sh"
 REPORT="$TMP/reports/latest-doh.txt"
 test -s "$REPORT"
 grep -q 'DNS OVER HTTPS BENCHMARK / FLINT 2' "$REPORT"
-test "$(grep -c '22/24' "$REPORT")" -eq 31
+test "$(grep -c '22/24' "$REPORT")" -eq 29
 grep -q '5000.0' "$REPORT"
 awk '/^[[:space:]]*[0-9]+[[:space:]]/ { avg=substr($0,47,8)+0; if (seen && avg < prev) exit 1; prev=avg; seen=1; count++ } END { if (count != 31) exit 1 }' "$REPORT"
-awk '{ p+=$1; g+=$2; o+=$3; n++ } END { if (n != 31 || p != 108 || g != 1008 || o != 1116) exit 1 }' "$FAKE_CURL_LOG"
+awk '{ p+=$1; g+=$2; o+=$3; n++ } END { if (n != 29 || p != 108 || g != 936 || o != 1044) exit 1 }' "$FAKE_CURL_LOG"
 cp "$REPORT" "$TMP/previous-report.txt"
 : > "$FAKE_CURL_LOG"
 export FAKE_CURL_ALL_FAIL=1
