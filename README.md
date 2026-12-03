@@ -32,7 +32,7 @@ The benchmark is designed for router environments. Tests run sequentially, use B
 | Public DNS / TCP | 33 | DNS response time |
 | Iranian DNS / UDP | 18 | DNS response time |
 | Iranian DNS / TCP | 18 | DNS response time |
-| DNS-over-TLS | 16 | TLS-verified DNS response time |
+| DNS-over-TLS | 15 | TLS-verified DNS response time |
 | DNS-over-HTTPS | 30 (28 public, 2 Iranian) | HTTPS/TLS-verified DNS response time |
 
 Additional capabilities:
