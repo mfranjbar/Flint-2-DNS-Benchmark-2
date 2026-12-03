@@ -18,8 +18,11 @@ grep -q 'DIR="${DNSTEST_DIR:-/root/dnstest2}"' doh-bench.sh
 echo "Static checks: 27 public, 9 Iranian, 13 DoT, 26 DoH; independent v2 paths: PASS"
 
 grep -Fq 'TMP="/tmp/flint-dnstest2-$$"' dns-bench.sh
-grep -Fq 'if (ok[1] + 0 > 0)' dns-bench.sh
-grep -Fq 'Only $DOH_COUNT successful DoH resolvers' dns-bench.sh
+grep -Fq 'if (ok[1]+0>0)' dns-bench.sh
+grep -Fq 'All tested endpoints failed.' dns-bench.sh
+! grep -Fq 'Only $DOH_COUNT successful DoH resolvers' dns-bench.sh
+! grep -Fq 'n != 10' dns-bench.sh
+grep -Fq '[ "$TOTAL_OK" -gt 0 ] || fail' doh-bench.sh && exit 1 || :
 
 grep -Fq 'DNSPod|119.29.29.29|dns.pub|/dns-query|POST' doh-bench.sh
 grep -Fq 'DNS4EU|86.54.11.100|unfiltered.joindns4.eu|/dns-query|POST' doh-bench.sh

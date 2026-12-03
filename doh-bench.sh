@@ -369,7 +369,8 @@ EOF2
     if [ -n "${DNSTEST_RAW_OUT:-}" ]; then cp "$RAW" "$DNSTEST_RAW_OUT" || fail 'Could not export DoH raw results.'; fi
 done < "$TMP.servers"
 
-[ "$TOTAL_OK" -gt 0 ] || fail 'No DoH provider returned a valid DNS response; previous report preserved.'
+# A fully unavailable DoH category is a valid benchmark outcome; export its failed rows
+# so the combined report can still show successful results from other protocols.
 LAST_TEST="$(date '+%Y-%m-%d %H:%M:%S')"
 print_report > "$TMP.report" || fail 'Could not create DoH report.'
 [ -s "$TMP.report" ] || fail 'DoH report is empty.'

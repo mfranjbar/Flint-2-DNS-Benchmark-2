@@ -11,6 +11,26 @@ printf 'test CA bundle\n' > "$TMP/ca.pem"
 
 cat > "$TMP/bin/kdig" <<'MOCK'
 #!/bin/sh
+ip=''
+mode=''
+for arg in "$@"; do
+  case "$arg" in
+    @*) ip="${arg#@}" ;;
+    +tcp) mode=TCP ;;
+    +notcp) mode=UDP ;;
+    +tls) mode=DOT ;;
+  esac
+done
+[ "${FAIL_ALL:-0}" = 1 ] && exit 1
+if [ "${ONLY_ONE:-0}" = 1 ]; then
+  [ "$ip" = 192.0.2.10 ] && [ "$mode" = UDP ] || exit 1
+fi
+case ",${FAIL_MODE:-}," in
+  *,TCP,*) [ "$mode" != TCP ] || exit 1 ;;
+esac
+case ",${FAIL_MODE:-}," in
+  *,DOT,*) [ "$mode" != DOT ] || exit 1 ;;
+esac
 echo ';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1'
 echo ';; Query time: 2 msec'
 MOCK
@@ -22,6 +42,7 @@ case "${1:-}" in
   --version) echo 'curl 8.10.1 fake Protocols: https Features: HTTP2'; exit 0;;
   --help) echo '--noproxy --resolve --next --write-out'; exit 0;;
 esac
+[ "${FAKE_CURL_ALL_FAIL:-0}" = 1 ] && { echo '0.001000|500'; exit 0; }
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -o)
@@ -88,3 +109,29 @@ END { if (n != 10) exit 1 }
 grep -q 'Iran-A\|Iran-B' "$REPORT"
 test "$(awk '/^[[:space:]]*9[[:space:]]/ {print $4} /^[[:space:]]*10[[:space:]]/ {print $4}' "$REPORT" | sort -u | wc -l | tr -d ' ')" -eq 2
 echo 'Mocked end-to-end v2 orchestration and exact 10-row ordering: PASS'
+
+# A failed TCP and DoT category must not prevent successful UDP, DoH, or Iranian results.
+export FAIL_MODE='TCP,DOT'
+busybox ash "$ROOT/dns-bench.sh" > "$TMP/partial.txt"
+test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT")" -eq 6
+! grep -q ' TCP ' "$REPORT"
+! grep -q ' DOT ' "$REPORT"
+grep -q ' UDP ' "$REPORT"
+grep -q ' DoH ' "$REPORT"
+unset FAIL_MODE
+
+# A single successful resolver is enough, regardless of the category.
+export ONLY_ONE=1
+export FAKE_CURL_ALL_FAIL=1
+busybox ash "$ROOT/dns-bench.sh" > "$TMP/one.txt"
+test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT")" -eq 1
+grep -q 'Public-A' "$REPORT"
+unset ONLY_ONE FAKE_CURL_ALL_FAIL
+
+# If every test fails, write a valid zero-row report instead of aborting or preserving stale data.
+export FAIL_ALL=1
+export FAKE_CURL_ALL_FAIL=1
+busybox ash "$ROOT/dns-bench.sh" > "$TMP/none.txt"
+test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT" || true)" -eq 0
+grep -q 'No successful DNS tests. All tested endpoints failed.' "$REPORT"
+echo 'Partial, single-success, and all-failed orchestration tests: PASS'
