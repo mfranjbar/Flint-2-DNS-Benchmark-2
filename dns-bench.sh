@@ -176,7 +176,7 @@ score_server() {
     ROUND=$((ROUND+1))
   done
   AVG="$(awk -v s="$SUM" -v n="$TOTAL" 'BEGIN { printf "%.1f", s/n }')"
-  [ "$OK" -eq 0 ] || printf '%s|%s|%s|%s|%s/%s\n' "$AVG" "$SNAME" "$SIP" "$STYPE" "$OK" "$TOTAL" >> "$OUTFILE"
+  printf '%s|%s|%s|%s|%s/%s\n' "$AVG" "$SNAME" "$SIP" "$STYPE" "$OK" "$TOTAL" >> "$OUTFILE"
 }
 run_classic_group() {
   SERVERS="$1"; TYPES="$2"; OUTFILE="$3"
@@ -191,7 +191,7 @@ run_classic_group() {
 }
 top_two() {
   TTYPE="$1"; TFILE="$2"
-  awk -F'|' -v t="$TTYPE" '$4==t {print}' "$TFILE" | sort -t '|' -k1,1n | head -n 2
+  awk -F'|' -v t="$TTYPE" '$4==t { split($5,ok,"/"); if (ok[1]+0>0) print }' "$TFILE" | sort -t '|' -k1,1n | head -n 2
 }
 render_report() {
   printf '%s\n' '=============================================================='
@@ -223,7 +223,7 @@ $LINES
 EOF2
     fi
   done
-  IRLINES="$(sort -t '|' -k1,1n "$IRAW" | awk -F'|' '!seen[$3]++ { print; n++; if (n==2) exit }')"
+  IRLINES="$(sort -t '|' -k1,1n "$IRAW" | awk -F'|' ' { split($5,ok,"/"); if (ok[1]+0>0 && !seen[$3]++) { print; n++; if (n==2) exit } }')"
   if [ -n "$IRLINES" ]; then
     while IFS='|' read -r AVG NAME IP TYPE OK; do
       [ -n "$NAME" ] || continue
@@ -232,6 +232,9 @@ EOF2
     done <<EOF2
 $IRLINES
 EOF2
+  fi
+  if [ "$N" -eq 0 ]; then
+    printf '%s\n' 'No successful DNS tests. All tested endpoints failed.'
   fi
   printf '%s\n' '--------------------------------------------------------------'
   printf 'Last test: %s\n' "$LAST_TEST"
@@ -266,18 +269,7 @@ DNSTEST_DIR="$DIR" DNSTEST_RAW_OUT="$DRAW" sh "$DIR/doh-bench.sh" >/dev/null || 
 [ -s "$DRAW" ] || fail 'No DoH raw results were exported.'
 progress_update
 printf '\n'
-# Require two genuinely successful entries in every requested category.
-TCP_COUNT="$(top_two TCP "$RAW" | wc -l | tr -d ' ')"
-UDP_COUNT="$(top_two UDP "$RAW" | wc -l | tr -d ' ')"
-DOT_COUNT="$(top_two DOT "$RAW" | wc -l | tr -d ' ')"
-DOH_COUNT="$(awk -F'|' '{ split($5, ok, "/"); if (ok[1] + 0 > 0) print }' "$DRAW" | wc -l | tr -d ' ')"
-IRAN_COUNT="$(sort -t '|' -k1,1n "$IRAW" | awk -F'|' '!seen[$3]++ { n++ } END { print n+0 }')"
-[ "$TCP_COUNT" -ge 2 ] || fail "Only $TCP_COUNT successful TCP resolvers; need 2."
-[ "$UDP_COUNT" -ge 2 ] || fail "Only $UDP_COUNT successful UDP resolvers; need 2."
-[ "$DOT_COUNT" -ge 2 ] || fail "Only $DOT_COUNT successful DoT resolvers; need 2."
-[ "$DOH_COUNT" -ge 2 ] || fail "Only $DOH_COUNT successful DoH resolvers; need 2."
-[ "$IRAN_COUNT" -ge 2 ] || fail "Only $IRAN_COUNT distinct Iranian DNS endpoints succeeded; need 2."
-
+# Category failures are independent. The report may contain 1–10 rows, or 0 when all tests fail.
 LAST_TEST="$(date '+%Y-%m-%d %H:%M:%S')"
 REPORT_TMP="$TMP.report"
 render_report > "$REPORT_TMP" || fail 'Could not render report.'
@@ -291,7 +283,7 @@ awk '
   if (n >= 7 && n <= 8 && $5 != "DoH") exit 1
   if (n >= 9 && $5 != "UDP" && $5 != "TCP") exit 1
 }
-END { if (n != 10) exit 1 }
+END { if (n > 10) exit 1 }
 ' "$REPORT_TMP" || fail 'Expected exactly 10 correctly ordered result rows; previous report preserved.'
 mv -f "$REPORT_TMP" "$REPORT" || fail 'Could not replace final report.'
 cat "$REPORT"
