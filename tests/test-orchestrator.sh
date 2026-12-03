@@ -76,7 +76,9 @@ Iran-B|192.0.2.21'
 export DNSTEST_DOT_SERVERS='Dot-A|192.0.2.30|dot-a.example
 Dot-B|192.0.2.31|dot-b.example'
 export DNSTEST_DOH_SERVERS='Doh-A|192.0.2.40|doh-a.example|/dns-query|GET
-Doh-B|192.0.2.41|doh-b.example|/dns-query|GET'
+Doh-B|192.0.2.41|doh-b.example|/dns-query|GET
+Iran-Doh-A|192.0.2.42|iran-a.example|/dns-query|GET|IRAN
+Iran-Doh-B|192.0.2.43|iran-b.example|/dns-query|GET|IRAN'
 
 DNSTEST_DIR="$TMP/app" busybox ash "$TMP/app/doh-bench.sh" --check
 busybox ash "$ROOT/dns-bench.sh" --check
@@ -87,7 +89,7 @@ fi
 cat "$TMP/run.txt"
 REPORT="$TMP/app/latest-top10.txt"
 test -s "$REPORT"
-test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT")" -eq 10
+test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT")" -eq 14
 awk '
 /^[[:space:]]*[0-9]+[[:space:]]/ {
   n++
@@ -96,24 +98,30 @@ awk '
   if (n==2 && $5!="TCP") exit 1
   if (n==3 && $5!="UDP") exit 1
   if (n==4 && $5!="UDP") exit 1
-  if (n==5 && $5!="DOT") exit 1
-  if (n==6 && $5!="DOT") exit 1
-  if (n==7 && $5!="DoH") exit 1
-  if (n==8 && $5!="DoH") exit 1
-  if (n>=9 && $5!="UDP" && $5!="TCP") exit 1
-  if (n==1 || n==3 || n==5 || n==7) first_avg=$3+0
-  if (n==2 || n==4 || n==6 || n==8) { if (($3+0) < first_avg) exit 1 }
+  if (n==5 && $5!="TCP") exit 1
+  if (n==6 && $5!="TCP") exit 1
+  if (n==7 && $5!="UDP") exit 1
+  if (n==8 && $5!="UDP") exit 1
+  if (n==9 && $5!="DoH") exit 1
+  if (n==10 && $5!="DoH") exit 1
+  if (n==11 && $5!="DOT") exit 1
+  if (n==12 && $5!="DOT") exit 1
+  if (n==13 && $5!="DoH") exit 1
+  if (n==14 && $5!="DoH") exit 1
+  if (n==1 || n==3 || n==5 || n==7 || n==9 || n==11 || n==13) first_avg=$3+0
+  if (n==2 || n==4 || n==6 || n==8 || n==10 || n==12 || n==14) { if (($3+0) < first_avg) exit 1 }
 }
-END { if (n != 10) exit 1 }
+END { if (n != 14) exit 1 }
 ' "$REPORT"
 grep -q 'Iran-A\|Iran-B' "$REPORT"
+grep -q 'Iran-Doh-A\|Iran-Doh-B' "$REPORT"
 test "$(awk '/^[[:space:]]*9[[:space:]]/ {print $4} /^[[:space:]]*10[[:space:]]/ {print $4}' "$REPORT" | sort -u | wc -l | tr -d ' ')" -eq 2
-echo 'Mocked end-to-end v2 orchestration and exact 10-row ordering: PASS'
+echo 'Mocked end-to-end v2 orchestration and exact 14-row ordering: PASS'
 
 # A failed TCP and DoT category must not prevent successful UDP, DoH, or Iranian results.
 export FAIL_MODE='TCP,DOT'
 busybox ash "$ROOT/dns-bench.sh" > "$TMP/partial.txt"
-test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT")" -eq 6
+test "$(grep -Ec '^[[:space:]]*[0-9]+[[:space:]]' "$REPORT")" -eq 8
 ! grep -q ' TCP ' "$REPORT"
 ! grep -q ' DOT ' "$REPORT"
 grep -q ' UDP ' "$REPORT"
