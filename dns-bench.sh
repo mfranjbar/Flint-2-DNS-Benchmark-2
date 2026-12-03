@@ -277,14 +277,11 @@ awk '
 /^[[:space:]]*[0-9]+[[:space:]]/ {
   n++
   if ($1 != n) exit 1
-  if (n <= 2 && $5 != "TCP") exit 1
-  if (n >= 3 && n <= 4 && $5 != "UDP") exit 1
-  if (n >= 5 && n <= 6 && $5 != "DOT") exit 1
-  if (n >= 7 && n <= 8 && $5 != "DoH") exit 1
-  if (n >= 9 && $5 != "UDP" && $5 != "TCP") exit 1
+  split($6, ok, "/")
+  if (ok[1] + 0 < 1) exit 1
 }
 END { if (n > 10) exit 1 }
-' "$REPORT_TMP" || fail 'Expected exactly 10 correctly ordered result rows; previous report preserved.'
+' "$REPORT_TMP" || fail 'Report validation failed; previous report preserved.'
 mv -f "$REPORT_TMP" "$REPORT" || fail 'Could not replace final report.'
 cat "$REPORT"
 say "Report saved: $REPORT"
