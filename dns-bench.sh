@@ -191,7 +191,8 @@ run_classic_group() {
 }
 top_two() {
   TTYPE="$1"; TFILE="$2"
-  awk -F'|' -v t="$TTYPE" '$4==t { split($5,ok,"/"); if (ok[1]+0>0) print }' "$TFILE" | sort -t '|' -k1,1n | head -n 2
+  # Accept only fully successful measured runs; rank by lowest average latency.
+  awk -F'|' -v t="$TTYPE" '$4==t { split($5,ok,"/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2]+0>0 && ok[1]+0==ok[2]+0) print }' "$TFILE" | sort -t '|' -k1,1n | head -n 2
 }
 render_report() {
   printf '%s\n' '=============================================================='
@@ -209,7 +210,7 @@ render_report() {
     if [ "$GROUP" = DOT ]; then
       LINES="$(top_two DOT "$SRC")"
     elif [ "$GROUP" = DOH ]; then
-      LINES="$(awk -F'|' '{ split($5, ok, "/"); if (ok[1] + 0 > 0) print $1 "|" $7 "|" $6 "|DoH|" $5 }' "$SRC" | sort -t '|' -k1,1n | head -n 2)"
+      LINES="$(awk -F'|' '{ split($5, ok, "/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2] + 0 > 0 && ok[1] + 0 == ok[2] + 0) print $1 "|" $7 "|" $6 "|DoH|" $5 }' "$SRC" | sort -t '|' -k1,1n | head -n 2)"
     else
       LINES="$(top_two "$GROUP" "$SRC")"
     fi
@@ -223,7 +224,7 @@ $LINES
 EOF2
     fi
   done
-  IRLINES="$(sort -t '|' -k1,1n "$IRAW" | awk -F'|' ' { split($5,ok,"/"); if (ok[1]+0>0 && !seen[$3]++) { print; n++; if (n==2) exit } }')"
+  IRLINES="$(awk -F'|' '{ split($5,ok,"/"); if (ok[1] ~ /^[0-9]+$/ && ok[2] ~ /^[0-9]+$/ && ok[2]+0>0 && ok[1]+0==ok[2]+0) print }' "$IRAW" | sort -t '|' -k1,1n | awk -F'|' '!seen[$3]++ { print; n++; if (n==2) exit }')"
   if [ -n "$IRLINES" ]; then
     while IFS='|' read -r AVG NAME IP TYPE OK; do
       [ -n "$NAME" ] || continue
