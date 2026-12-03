@@ -50,8 +50,6 @@ Comcast Xfinity|75.75.75.75|doh.xfinity.com|/dns-query|GET
 Quad9 Unfiltered|9.9.9.10|dns10.quad9.net|/dns-query|GET|PUBLIC
 AdGuard Unfiltered|94.140.14.140|unfiltered.adguard-dns.com|/dns-query|GET|PUBLIC
 Shecan Iran|178.22.122.100|free.shecan.ir|/dns-query|GET|IRAN
-403 Iran|10.202.10.202|dns.403.online|/dns-query|GET|IRAN
-403 Iran Secondary|10.202.10.102|dns.403.online|/dns-query|GET|IRAN
 '
 DOH_SERVERS="${DNSTEST_DOH_SERVERS:-$DEFAULT_DOH_SERVERS}"
 
