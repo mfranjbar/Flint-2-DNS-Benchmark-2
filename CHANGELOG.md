@@ -4,6 +4,10 @@ Notable user-facing changes are recorded here. The benchmark version remains ind
 
 ## Unreleased
 
+- Made UDP, TCP, DoT, DoH, and Iranian DNS result handling independent: any category may fail without aborting the remaining tests or combined report.
+- Combined report now includes up to two successful resolvers per category, sorted by average latency; one success is sufficient, and an all-failed run writes a valid zero-row report.
+- DoH module now exports failed-provider rows and completes normally when every DoH endpoint is unavailable, allowing other protocol results to be reported.
+- Added mocked coverage for partial-category failures, a single successful resolver, and a fully failed run.
 - Added automatic, one-time `apk update` when a required runtime utility is missing on APK-based routers; no package upgrades are performed, and failures stop before v1 migration or file replacement.
 - Added markerless AX3600 v1 migration recognition using the known v1 script/report path and matching command symlink, while preserving unrelated paths.
 - Documented ImmortalWrt 25.12.x APK behavior and architecture-aware package resolution through the router's configured feeds.
