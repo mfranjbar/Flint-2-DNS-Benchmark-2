@@ -88,7 +88,6 @@ ControlD-Unfiltered-DoT|76.76.2.0|p0.freedns.controld.com
 Quad9-Unfiltered-DoT|9.9.9.10|dns10.quad9.net
 AdGuard-Unfiltered-DoT|94.140.14.140|unfiltered.adguard-dns.com
 DNS4EU-Unfiltered-DoT|86.54.11.100|unfiltered.joindns4.eu
-DNS-SB-Alternate-DoT|185.222.222.222|dns.sb
 '
 
 # Optional test fixtures; production defaults remain the full resolver lists.
