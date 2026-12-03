@@ -106,9 +106,11 @@ awk '{ p+=$1; g+=$2; o+=$3; n++ } END { if (n != 26 || p != 108 || g != 828 || o
 cp "$REPORT" "$TMP/previous-report.txt"
 : > "$FAKE_CURL_LOG"
 export FAKE_CURL_ALL_FAIL=1
-if busybox ash "$ROOT/doh-bench.sh"; then
-    echo 'Expected all-failed DoH test to return nonzero.' >&2
+if ! busybox ash "$ROOT/doh-bench.sh"; then
+    echo 'All-failed DoH benchmark must still complete and write its report.' >&2
     exit 1
 fi
-cmp -s "$REPORT" "$TMP/previous-report.txt"
+test -s "$REPORT"
+test "$(grep -c '0/24' "$REPORT")" -eq 26
+! cmp -s "$REPORT" "$TMP/previous-report.txt"
 echo 'DoH mock integration and report-preservation tests: PASS'
