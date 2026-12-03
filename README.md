@@ -19,7 +19,7 @@
 
 Flint 2 DNS Benchmark compares DNS resolver response times across **UDP, TCP, DNS-over-TLS (DoT), and DNS-over-HTTPS (DoH)**. It also evaluates a dedicated list of Iranian DNS endpoints over UDP and TCP.
 
-The benchmark is designed for router environments. Tests run sequentially, use BusyBox-compatible shell scripts, verify encrypted-transport certificates, and generate a fixed **10-row combined ranking**.
+The benchmark is designed for router environments. Tests run sequentially, use BusyBox-compatible shell scripts, verify encrypted-transport certificates, and generate a compact combined ranking containing **0–10 rows**, depending on successful tests.
 
 > [!IMPORTANT]
 > **Version 2 is independent from version 1.** It uses separate installation paths, reports, and an SSH login dashboard. The v1 repository is neither modified nor required. If a recognized v1 installation is found, the v2 installer can migrate its program files automatically while retaining v1 reports and data.
@@ -41,7 +41,7 @@ Additional capabilities:
 - One warm-up round followed by two measured rounds.
 - Three query domains for UDP, TCP, and DoT; twelve configured domains for DoH.
 - A 5000 ms penalty for failed measured requests.
-- A fixed, category-ordered 10-row combined report.
+- A variable-length, category-ordered combined report with at most two successful results per category.
 - A separate detailed DoH report.
 - SSH login dashboard displaying the latest combined report.
 - Pre-install checks, dependency checks, timestamped backups, staged installation, and rollback.
@@ -135,21 +135,21 @@ It displays the latest combined report when an interactive SSH session starts. I
 
 ### Combined report order
 
-The combined report contains exactly ten rows, in this order:
+The combined report contains up to ten rows, in this order. Each category contributes zero, one, or two successful results:
 
 | Rank | Category | Selection |
 |---:|---|---|
-| 1–2 | TCP | Two fastest successful public TCP resolvers |
-| 3–4 | UDP | Two fastest successful public UDP resolvers |
-| 5–6 | DoT | Two fastest successful DNS-over-TLS resolvers |
-| 7–8 | DoH | Two fastest DoH providers with at least one verified successful measured response |
-| 9–10 | Iranian DNS | Two fastest distinct Iranian resolver IPs across UDP/TCP |
+| Up to 2 | TCP | Fastest successful public TCP resolvers |
+| Up to 2 | UDP | Fastest successful public UDP resolvers |
+| Up to 2 | DoT | Fastest successful DNS-over-TLS resolvers |
+| Up to 2 | DoH | Fastest providers with at least one verified successful measured response |
+| Up to 2 | Iranian DNS | Fastest distinct Iranian resolver IPs across UDP/TCP |
 
 The combined report columns are:
 
 `#  DNS  AVG  IP  TYPE  OK`
 
-The `OK` column shows successful measured queries against the total measured queries for that resolver. The report is written only after the benchmark has enough successful results to populate all required categories. If a category does not have at least two qualifying results, the run fails and the previous combined report is preserved.
+The `OK` column shows successful measured queries against the total measured queries for that resolver. Failed categories do not stop other tests or report generation. Only successful resolvers appear in the combined ranking; each category contributes at most two entries, sorted from lowest average latency to highest. Even one successful resolver anywhere in the complete test list is enough to produce a report. If every test fails, the report is still written with zero result rows and an explicit all-failed status. The previous report is replaced only after the new report passes validation.
 
 ## Benchmark methodology
 
@@ -317,9 +317,9 @@ dnstest --check
 
 Check the reported missing utility, CA bundle, or DoH prerequisite. The pre-check does not send DNS queries.
 
-### The benchmark cannot complete the 10-row report
+### Some DNS categories have no successful results
 
-The combined report requires at least two qualifying results in each category. Resolver outages, blocked protocols, network filtering, or TLS validation failures can prevent a category from meeting that requirement. The previous combined report is preserved if the new run fails validation.
+Each protocol and resolver is evaluated independently. A complete failure in TCP, UDP, DoT, DoH, or Iranian DNS does not stop the remaining categories. The combined report includes up to two successful results per category, sorted by average latency. A run with one successful resolver produces one row; a run with no successful resolvers produces a valid zero-row report stating that all tested endpoints failed.
 
 ### Results differ between runs
 
