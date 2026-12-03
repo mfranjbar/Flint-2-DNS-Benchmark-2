@@ -101,7 +101,7 @@ test -s "$REPORT"
 grep -q 'DNS OVER HTTPS BENCHMARK / FLINT 2' "$REPORT"
 test "$(grep -c '22/24' "$REPORT")" -eq 29
 grep -q '5000.0' "$REPORT"
-awk '/^[[:space:]]*[0-9]+[[:space:]]/ { avg=substr($0,47,8)+0; if (seen && avg < prev) exit 1; prev=avg; seen=1; count++ } END { if (count != 31) exit 1 }' "$REPORT"
+awk '/^[[:space:]]*[0-9]+[[:space:]]/ { avg=substr($0,47,8)+0; if (seen && avg < prev) exit 1; prev=avg; seen=1; count++ } END { if (count != 29) exit 1 }' "$REPORT"
 awk '{ p+=$1; g+=$2; o+=$3; n++ } END { if (n != 29 || p != 108 || g != 936 || o != 1044) exit 1 }' "$FAKE_CURL_LOG"
 cp "$REPORT" "$TMP/previous-report.txt"
 : > "$FAKE_CURL_LOG"
