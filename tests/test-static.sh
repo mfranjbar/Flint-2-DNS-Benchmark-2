@@ -18,7 +18,7 @@ grep -q 'DIR="${DNSTEST_DIR:-/root/dnstest2}"' doh-bench.sh
 echo "Static checks: 33 public, 18 Iranian, 16 DoT, 30 DoH; independent v2 paths: PASS"
 
 grep -Fq 'TMP="/tmp/flint-dnstest2-$$"' dns-bench.sh
-grep -Fq 'if (ok[1]+0>0)' dns-bench.sh
+grep -Fq 'ok[2]+0>0 && ok[1]+0==ok[2]+0' dns-bench.sh
 grep -Fq 'All tested endpoints failed.' dns-bench.sh
 ! grep -Fq 'Only $DOH_COUNT successful DoH resolvers' dns-bench.sh
 ! grep -Fq 'n != 10' dns-bench.sh
