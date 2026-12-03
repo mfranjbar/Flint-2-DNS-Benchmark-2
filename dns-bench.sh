@@ -281,8 +281,8 @@ awk '
 /^[[:space:]]*[0-9]+[[:space:]]/ {
   n++
   if ($1 != n) exit 1
-  split($6, ok, "/")
-  if (ok[1] + 0 < 1) exit 1
+  split($NF, ok, "/")
+  if (ok[1] !~ /^[0-9]+$/ || ok[2] !~ /^[0-9]+$/ || ok[1] + 0 < 1 || ok[1] + 0 != ok[2] + 0) exit 1
 }
 END { if (n > 14) exit 1 }
 ' "$REPORT_TMP" || fail 'Report validation failed; previous report preserved.'
