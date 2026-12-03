@@ -19,7 +19,7 @@
 
 Flint 2 DNS Benchmark compares DNS resolver response times across **UDP, TCP, DNS-over-TLS (DoT), and DNS-over-HTTPS (DoH)**. It also evaluates a dedicated list of Iranian DNS endpoints over UDP and TCP.
 
-The benchmark is designed for router environments. Tests run sequentially, use BusyBox-compatible shell scripts, verify encrypted-transport certificates, and generate a compact combined ranking containing **0–10 rows**, depending on successful tests.
+The benchmark is designed for router environments. Tests run sequentially, use BusyBox-compatible shell scripts, verify encrypted-transport certificates, and generate a compact combined ranking containing **0–14 rows**, depending on successful tests.
 
 > [!IMPORTANT]
 > **Version 2 is independent from version 1.** It uses separate installation paths, reports, and an SSH login dashboard. The v1 repository is neither modified nor required. If a recognized v1 installation is found, the v2 installer can migrate its program files automatically while retaining v1 reports and data.
@@ -28,12 +28,12 @@ The benchmark is designed for router environments. Tests run sequentially, use B
 
 | Test category | Configured endpoints | Measurement |
 |---|---:|---|
-| Public DNS / UDP | 27 | DNS response time |
-| Public DNS / TCP | 27 | DNS response time |
-| Iranian DNS / UDP | 9 | DNS response time |
-| Iranian DNS / TCP | 9 | DNS response time |
-| DNS-over-TLS | 13 | TLS-verified DNS response time |
-| DNS-over-HTTPS | 26 | HTTPS/TLS-verified DNS response time |
+| Public DNS / UDP | 33 | DNS response time |
+| Public DNS / TCP | 33 | DNS response time |
+| Iranian DNS / UDP | 18 | DNS response time |
+| Iranian DNS / TCP | 18 | DNS response time |
+| DNS-over-TLS | 16 | TLS-verified DNS response time |
+| DNS-over-HTTPS | 30 (28 public, 2 Iranian) | HTTPS/TLS-verified DNS response time |
 
 Additional capabilities:
 
@@ -41,7 +41,7 @@ Additional capabilities:
 - One warm-up round followed by two measured rounds.
 - Three query domains for UDP, TCP, and DoT; twelve configured domains for DoH.
 - A 5000 ms penalty for failed measured requests.
-- A variable-length, category-ordered combined report with at most two successful results per category.
+- A variable-length, category-ordered combined report with at most two fully successful results per category.
 - A separate detailed DoH report.
 - SSH login dashboard displaying the latest combined report.
 - Pre-install checks, dependency checks, timestamped backups, staged installation, and rollback.
@@ -135,21 +135,23 @@ It displays the latest combined report when an interactive SSH session starts. I
 
 ### Combined report order
 
-The combined report contains up to ten rows, in this order. Each category contributes zero, one, or two successful results:
+The combined report contains up to fourteen rows, in this order. Each category contributes zero, one, or two fully successful results:
 
 | Rank | Category | Selection |
 |---:|---|---|
 | Up to 2 | TCP | Fastest successful public TCP resolvers |
 | Up to 2 | UDP | Fastest successful public UDP resolvers |
-| Up to 2 | DoT | Fastest successful DNS-over-TLS resolvers |
-| Up to 2 | DoH | Fastest providers with at least one verified successful measured response |
-| Up to 2 | Iranian DNS | Fastest distinct Iranian resolver IPs across UDP/TCP |
+| Up to 2 | Iranian TCP | Fastest fully successful Iranian TCP resolvers |
+| Up to 2 | Iranian UDP | Fastest fully successful Iranian UDP resolvers |
+| Up to 2 | DoH (public) | Fastest fully successful public DoH resolvers |
+| Up to 2 | DoT | Fastest fully successful DNS-over-TLS resolvers |
+| Up to 2 | DoH (Iran) | Fastest fully successful Iranian DoH resolvers |
 
 The combined report columns are:
 
 `#  DNS  AVG  IP  TYPE  OK`
 
-The `OK` column shows successful measured queries against the total measured queries for that resolver. Failed categories do not stop other tests or report generation. Only successful resolvers appear in the combined ranking; each category contributes at most two entries, sorted from lowest average latency to highest. Even one successful resolver anywhere in the complete test list is enough to produce a report. If every test fails, the report is still written with zero result rows and an explicit all-failed status. The previous report is replaced only after the new report passes validation.
+The `OK` column shows successful measured queries against the total measured queries for that resolver. Failed categories do not stop other tests or report generation. Only resolvers with 100% measured success appear in the combined ranking; each category contributes at most two entries, sorted from lowest average latency to highest. Public and Iranian DoH are ranked separately, as are Iranian TCP and UDP. Even one successful resolver anywhere in the complete test list is enough to produce a report. If every test fails, the report is still written with zero result rows and an explicit all-failed status. The previous report is replaced only after the new report passes validation.
 
 ## Benchmark methodology
 
