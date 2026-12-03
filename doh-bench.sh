@@ -369,7 +369,7 @@ while IFS='|' read -r NAME IP TLS_HOST DOH_PATH METHOD REGION; do
     IFS='|' read -r MIN MEDIAN AVG MAX <<EOF2
 $STATS
 EOF2
-    printf '%s|%s|%s|%s|%s|%s|%s\n' "$AVG" "$MEDIAN" "$MIN" "$MAX" \
+    printf '%s|%s|%s|%s|%s|%s|%s|%s\n' "$AVG" "$MEDIAN" "$MIN" "$MAX" \
         "$OK/$TOTAL_SAMPLES" "$IP" "$NAME" "$REGION" >> "$RAW"
     if [ -n "${DNSTEST_RAW_OUT:-}" ]; then cp "$RAW" "$DNSTEST_RAW_OUT" || fail 'Could not export DoH raw results.'; fi
 done < "$TMP.servers"
