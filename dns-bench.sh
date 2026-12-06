@@ -116,11 +116,9 @@ DONE_STEPS=0
 draw_progress() {
   PERCENT=$((DONE_STEPS * 100 / TOTAL_STEPS))
   [ "$PERCENT" -le 100 ] || PERCENT=100
-  FILLED=$((PERCENT * 40 / 100))
-  EMPTY=$((40 - FILLED))
-  BAR="$(awk -v n="$FILLED" 'BEGIN { for (i=0;i<n;i++) printf "=" }')"
-  REST="$(awk -v n="$EMPTY" 'BEGIN { for (i=0;i<n;i++) printf "-" }')"
-  printf '[%s%s] %3d%%' "$BAR" "$REST" "$PERCENT"
+  FILLED=$((PERCENT * 70 / 100))
+  BAR="$(awk -v n="$FILLED" 'BEGIN { for (i=0;i<n;i++) printf "#" }')"
+  printf '%d%% %s' "$PERCENT" "$BAR"
 }
 progress_update() {
   DONE_STEPS=$((DONE_STEPS + 1))
