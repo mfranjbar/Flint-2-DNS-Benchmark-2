@@ -99,10 +99,10 @@ DNS_COUNT="$(sed -n "/^PUBLIC_SERVERS='/,/^'$/p" "$WORK/dns-bench.sh" | grep -c 
 IRAN_COUNT="$(sed -n "/^IRAN_SERVERS='/,/^'$/p" "$WORK/dns-bench.sh" | grep -c '|')"
 DOT_COUNT="$(sed -n "/^DOT_SERVERS='/,/^'$/p" "$WORK/dns-bench.sh" | grep -c '|')"
 DOH_COUNT="$(sed -n "/^DEFAULT_DOH_SERVERS='/,/^'$/p" "$WORK/doh-bench.sh" | grep -c '|')"
-[ "$DNS_COUNT" -eq 33 ] || die "Public DNS list mismatch: $DNS_COUNT (expected 33)."
+[ "$DNS_COUNT" -eq 37 ] || die "Public DNS list mismatch: $DNS_COUNT (expected 37)."
 [ "$IRAN_COUNT" -eq 18 ] || die "Iranian DNS list mismatch: $IRAN_COUNT (expected 18)."
-[ "$DOT_COUNT" -eq 15 ] || die "DoT list mismatch: $DOT_COUNT (expected 15)."
-[ "$DOH_COUNT" -eq 29 ] || die "DoH list mismatch: $DOH_COUNT (expected 29)."
+[ "$DOT_COUNT" -eq 17 ] || die "DoT list mismatch: $DOT_COUNT (expected 17)."
+[ "$DOH_COUNT" -eq 30 ] || die "DoH list mismatch: $DOH_COUNT (expected 30)."
 
 # Refuse to replace paths that do not belong to this v2 installation.
 [ ! -L "$DIR" ] || die "Install directory is a symlink; refusing to follow it: $DIR"
