@@ -4,10 +4,10 @@ DNS_COUNT="$(sed -n "/^PUBLIC_SERVERS='/,/^'$/p" dns-bench.sh | grep -c '|')"
 IRAN_COUNT="$(sed -n "/^IRAN_SERVERS='/,/^'$/p" dns-bench.sh | grep -c '|')"
 DOT_COUNT="$(sed -n "/^DOT_SERVERS='/,/^'$/p" dns-bench.sh | grep -c '|')"
 DOH_COUNT="$(sed -n "/^DEFAULT_DOH_SERVERS='/,/^'$/p" doh-bench.sh | grep -c '|')"
-[ "$DNS_COUNT" -eq 33 ] || { echo "Expected 33 public DNS endpoints, got $DNS_COUNT"; exit 1; }
+[ "$DNS_COUNT" -eq 37 ] || { echo "Expected 37 public DNS endpoints, got $DNS_COUNT"; exit 1; }
 [ "$IRAN_COUNT" -eq 18 ] || { echo "Expected 18 Iranian DNS endpoints, got $IRAN_COUNT"; exit 1; }
-[ "$DOT_COUNT" -eq 15 ] || { echo "Expected 15 DoT endpoints, got $DOT_COUNT"; exit 1; }
-[ "$DOH_COUNT" -eq 29 ] || { echo "Expected 29 DoH endpoints, got $DOH_COUNT"; exit 1; }
+[ "$DOT_COUNT" -eq 17 ] || { echo "Expected 17 DoT endpoints, got $DOT_COUNT"; exit 1; }
+[ "$DOH_COUNT" -eq 30 ] || { echo "Expected 30 DoH endpoints, got $DOH_COUNT"; exit 1; }
 grep -q "for GROUP in TCP UDP IRAN_TCP IRAN_UDP DOH DOT IRAN_DOH" dns-bench.sh
 grep -q "mfranjbar/Flint-2-DNS-Benchmark-2" install.sh
 grep -q 'DNSTEST_INSTALL_DIR:-/root/dnstest2' install.sh
@@ -15,7 +15,7 @@ grep -q 'DNSTEST_INSTALL_CMD:-/usr/bin/dnstest' install.sh
 ! grep -q "/root/dnstest/" install.sh
 grep -q 'DIR="${DNSTEST_DIR:-/root/dnstest2}"' doh-bench.sh
 ! grep -q 'DIR="${DNSTEST_DIR:-/root/dnstest}"' doh-bench.sh
-echo "Static checks: 33 public, 18 Iranian, 15 DoT, 29 DoH; independent v2 paths: PASS"
+echo "Static checks: 37 public, 18 Iranian, 17 DoT, 30 DoH; independent v2 paths: PASS"
 
 grep -Fq 'TMP="/tmp/flint-dnstest2-$$"' dns-bench.sh
 grep -Fq 'ok[2]+0>0 && ok[1]+0==ok[2]+0' dns-bench.sh
