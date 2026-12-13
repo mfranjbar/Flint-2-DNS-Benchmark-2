@@ -49,6 +49,10 @@ DNS4EU-Unfiltered-Secondary|86.54.11.200
 DNSPod-Secondary|119.28.28.28
 DNSPod|119.29.29.29
 AliDNS-Secondary|223.6.6.6
+Gcore|95.85.95.85
+Gcore-Secondary|2.56.220.2
+Canadian-Shield-Private|149.112.121.10
+Canadian-Shield-Private-Secondary|149.112.122.10
 '
 
 IRAN_SERVERS='
@@ -88,6 +92,8 @@ ControlD-Unfiltered-DoT|76.76.2.0|p0.freedns.controld.com
 Quad9-Unfiltered-DoT|9.9.9.10|dns10.quad9.net
 AdGuard-Unfiltered-DoT|94.140.14.140|unfiltered.adguard-dns.com
 DNS4EU-Unfiltered-DoT|86.54.11.100|unfiltered.joindns4.eu
+Canadian-Shield-Private-DoT|149.112.121.10|private.canadianshield.cira.ca
+Canadian-Shield-Private-Secondary-DoT|149.112.122.10|private.canadianshield.cira.ca
 '
 
 # Optional test fixtures; production defaults remain the full resolver lists.

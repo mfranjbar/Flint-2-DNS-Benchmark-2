@@ -36,6 +36,7 @@ DNS4EU|86.54.11.100|unfiltered.joindns4.eu|/dns-query|POST
 Quad9|9.9.9.9|dns.quad9.net|/dns-query|GET
 360|101.226.4.6|doh.360.cn|/dns-query|GET
 Canadian Shield|149.112.121.10|private.canadianshield.cira.ca|/dns-query|GET
+Canadian Shield Secondary|149.112.122.10|private.canadianshield.cira.ca|/dns-query|GET
 Digitale-Gesellschaft|185.95.218.42|dns.digitale-gesellschaft.ch|/dns-query|GET
 DNS for Family|94.130.180.225|dns-doh.dnsforfamily.com|/dns-query|GET
 Restena|158.64.1.29|dnspub.restena.lu|/dns-query|GET

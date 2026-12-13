@@ -28,12 +28,12 @@ The benchmark is designed for router environments. Tests run sequentially, use B
 
 | Test category | Configured endpoints | Measurement |
 |---|---:|---|
-| Public DNS / UDP | 33 | DNS response time |
-| Public DNS / TCP | 33 | DNS response time |
+| Public DNS / UDP | 37 | DNS response time |
+| Public DNS / TCP | 37 | DNS response time |
 | Iranian DNS / UDP | 18 | DNS response time |
 | Iranian DNS / TCP | 18 | DNS response time |
-| DNS-over-TLS | 15 | TLS-verified DNS response time |
-| DNS-over-HTTPS | 29 (28 public, 1 Iranian) | HTTPS/TLS-verified DNS response time |
+| DNS-over-TLS | 17 | TLS-verified DNS response time |
+| DNS-over-HTTPS | 30 (29 public, 1 Iranian) | HTTPS/TLS-verified DNS response time |
 
 Additional capabilities:
 
@@ -156,6 +156,8 @@ The `OK` column shows successful measured queries against the total measured que
 ## Benchmark methodology
 
 ### Query targets
+
+UDP and TCP include Gcore Public DNS (`95.85.95.85`, `2.56.220.2`) and CIRA Canadian Shield Private (`149.112.121.10`, `149.112.122.10`). CIRA Private is also tested over DoT and DoH using `private.canadianshield.cira.ca`. Gcore is included only for UDP/TCP because its published public DNS documentation lists resolver IP addresses but does not document DoT or DoH endpoints.
 
 UDP, TCP, and DoT tests query the following domains:
 

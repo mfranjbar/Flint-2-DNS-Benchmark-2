@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here. The benchmark version remains ind
 
 ## Unreleased
 
+- Added Gcore Public DNS (`95.85.95.85`, `2.56.220.2`) to public UDP/TCP tests and both CIRA Canadian Shield Private IPv4 resolvers (`149.112.121.10`, `149.112.122.10`) to public UDP/TCP, DoT, and DoH tests. Updated installer validation, CI assertions, and endpoint-count documentation.
+
 - Removed the two ISP-specific 403 DoH endpoints (`10.202.10.202` and `10.202.10.102`) from the default benchmark because they are unreachable on many networks and can waste up to the per-provider timeout. The default DoH set now contains 29 endpoints (28 public and Shecan Iran); installer validation, CI tests, and documentation are synchronized.
 
 - Made UDP, TCP, DoT, DoH, and Iranian DNS result handling independent: any category may fail without aborting the remaining tests or combined report.
